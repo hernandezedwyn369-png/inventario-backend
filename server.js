@@ -13,32 +13,76 @@ mongoose.connect(process.env.MONGO_URI)
 .catch(err => console.error("Error de conexión:", err));
 
 const ProductoSchema = new mongoose.Schema({
- nombre: String,
- precio: Number,
- existencia: Number
+    nombre: String,
+    precio: Number,
+    existencia: Number
 });
 
-const Producto = mongoose.model('Producto', ProductoSchema);
+const Producto = mongoose.model(
+    'Producto',
+    ProductoSchema
+);
 
-// Obtener productos
+// OBTENER PRODUCTOS
 app.get('/productos', async (req, res) => {
- const productos = await Producto.find();
- res.json(productos);
+
+    const productos =
+    await Producto.find();
+
+    res.json(productos);
+
 });
 
-// Registrar producto
+// REGISTRAR PRODUCTO
 app.post('/productos', async (req, res) => {
- const nuevoProducto = new Producto(req.body);
- await nuevoProducto.save();
 
- res.json({
-   mensaje: "Producto registrado",
-   nuevoProducto
- });
+    const nuevoProducto =
+    new Producto(req.body);
+
+    await nuevoProducto.save();
+
+    res.json({
+        mensaje: "Producto registrado",
+        nuevoProducto
+    });
+
 });
 
-const PORT = process.env.PORT || 3000;
+// EDITAR PRODUCTO
+app.put('/productos/:id', async (req, res) => {
+
+    const productoActualizado =
+    await Producto.findByIdAndUpdate(
+        req.params.id,
+        req.body,
+        { new: true }
+    );
+
+    res.json({
+        mensaje: "Producto actualizado",
+        productoActualizado
+    });
+
+});
+
+// ELIMINAR PRODUCTO
+app.delete('/productos/:id', async (req, res) => {
+
+    await Producto.findByIdAndDelete(
+        req.params.id
+    );
+
+    res.json({
+        mensaje: "Producto eliminado"
+    });
+
+});
+
+const PORT =
+process.env.PORT || 3000;
 
 app.listen(PORT, () =>
- console.log(`Servidor activo en puerto ${PORT}`)
+    console.log(
+        `Servidor activo en puerto ${PORT}`
+    )
 );
